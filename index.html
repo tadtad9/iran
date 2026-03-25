@@ -1,0 +1,721 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover">
+    
+    <meta name="apple-mobile-web-app-capable" content="yes">
+    <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+    <meta name="apple-mobile-web-app-title" content="المشهد السياسي">
+    <meta name="mobile-web-app-capable" content="yes">
+    <meta name="theme-color" content="#8B0000">
+    
+    <title>📰 المشهد السياسي - ثلاث مستويات</title>
+    
+    <script src="https://cdn.jsdelivr.net/npm/canvas-confetti@1"></script>
+    
+    <!-- خط واضح -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Amiri:wght@400;700&family=Scheherazade+New:wght@400;700&family=Tajawal:wght@400;500;700;900&display=swap" rel="stylesheet">
+    
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            font-family: 'Tajawal', 'Amiri', 'Scheherazade New', 'Traditional Arabic', Tahoma, serif;
+            -webkit-tap-highlight-color: transparent;
+            user-select: none;
+        }
+
+        body {
+            background: linear-gradient(145deg, #1a1a1a 0%, #2d2d2d 50%, #1f1f1f 100%);
+            width: 100vw;
+            height: 100vh;
+            height: -webkit-fill-available;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            padding: 5px;
+            overflow: hidden;
+            position: fixed;
+            background-image: url('data:image/svg+xml;utf8,<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 100 100" opacity="0.08"><path d="M50 0 L100 50 L50 100 L0 50 Z" fill="none" stroke="%23b22222" stroke-width="1"/><circle cx="50" cy="50" r="20" fill="none" stroke="%23b22222" stroke-width="1"/><path d="M50 20 L80 50 L50 80 L20 50 Z" fill="none" stroke="%23b22222" stroke-width="1"/></svg>');
+            background-repeat: repeat;
+            background-size: 80px 80px;
+        }
+
+        body::before {
+            content: "";
+            position: absolute;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: radial-gradient(circle at 20% 40%, rgba(139,0,0,0.15) 0%, rgba(0,0,0,0.4) 100%);
+            pointer-events: none;
+            z-index: 0;
+        }
+
+        .game-container {
+            position: relative;
+            z-index: 10;
+            width: 100%;
+            height: 100%;
+            max-width: 420px;
+            max-height: 900px;
+            background: rgba(20, 20, 25, 0.95);
+            backdrop-filter: blur(8px);
+            border-radius: 45px 45px 30px 30px;
+            box-shadow: 0 15px 30px rgba(0, 0, 0, 0.6), 0 0 0 4px #8B0000 inset;
+            padding: 12px 10px;
+            border: 3px solid #b8860b;
+            display: flex;
+            flex-direction: column;
+            gap: 4px;
+        }
+
+        .game-container::before {
+            content: "⚡";
+            position: absolute;
+            top: -12px;
+            right: 12px;
+            font-size: 1.4rem;
+            color: #b8860b;
+            opacity: 0.5;
+            font-family: 'Amiri', serif;
+            transform: rotate(8deg);
+        }
+
+        h1 {
+            text-align: center;
+            color: #fff0e0;
+            background: linear-gradient(145deg, #8B0000, #5a0000);
+            padding: 6px 4px;
+            border-radius: 40px 40px 15px 15px;
+            margin-top: -24px;
+            margin-bottom: 2px;
+            font-size: clamp(1.2rem, 5vw, 1.7rem);
+            text-shadow: 2px 2px 0 #330000, 1px 1px 8px #b8860b;
+            box-shadow: 0 5px 0 #3a0000, 0 0 15px #b22222;
+            flex-shrink: 0;
+            line-height: 1.2;
+            border: 2px solid #b8860b;
+            font-weight: 900;
+        }
+
+        h1::before, h1::after {
+            content: "⚡";
+            font-size: 1.2rem;
+            color: #ffcc44;
+            margin: 0 4px;
+        }
+
+        .level-indicator {
+            background: linear-gradient(145deg, #2a2a2a, #1a1a1a);
+            color: #ffcc88;
+            text-align: center;
+            padding: 4px 6px;
+            border-radius: 40px 40px 20px 20px;
+            font-size: clamp(0.9rem, 3.8vw, 1.1rem);
+            font-weight: 800;
+            border: 2px solid #b8860b;
+            box-shadow: 0 4px 0 #5a3a1a;
+            flex-shrink: 0;
+        }
+
+        .level-indicator::before {
+            content: "🔥";
+            margin-left: 4px;
+            font-size: 0.9rem;
+        }
+        
+        .level-indicator::after {
+            content: "🔥";
+            margin-right: 4px;
+            font-size: 0.9rem;
+        }
+
+        .progress-bar {
+            background: #1a0f0a;
+            height: 8px;
+            border-radius: 20px;
+            border: 1px solid #b8860b;
+            overflow: hidden;
+            flex-shrink: 0;
+        }
+
+        .progress-fill {
+            height: 100%;
+            background: linear-gradient(90deg, #b22222, #ff6600);
+            width: 0%;
+            transition: width 0.3s;
+        }
+
+        .score-panel {
+            display: flex;
+            justify-content: space-between;
+            background: #2a2420;
+            padding: 5px 8px;
+            border-radius: 40px 40px 20px 20px;
+            border: 2px solid #b8860b;
+            font-weight: 800;
+            font-size: clamp(0.85rem, 3.5vw, 1rem);
+            color: #ffdd99;
+            flex-shrink: 0;
+            box-shadow: 0 4px 0 #5a3a1a;
+        }
+
+        .score-panel span {
+            background: #8B0000;
+            color: #ffefc0;
+            padding: 3px 10px;
+            border-radius: 30px;
+            border: 1px solid #ff9900;
+            font-weight: 700;
+        }
+
+        .score-panel div:first-child::before {
+            content: "⭐";
+            margin-left: 3px;
+        }
+        
+        .score-panel div:last-child::before {
+            content: "🏆";
+            margin-left: 3px;
+        }
+
+        .level-selector {
+            display: flex;
+            justify-content: space-between;
+            gap: 5px;
+            flex-shrink: 0;
+            margin: 2px 0;
+        }
+        
+        .level-btn {
+            flex: 1;
+            background: linear-gradient(145deg, #2a2a2a, #1a1a1a);
+            color: #ffcc88;
+            border: none;
+            border-bottom: 4px solid #5a3a1a;
+            padding: 6px 0;
+            border-radius: 30px 30px 15px 15px;
+            font-size: clamp(0.85rem, 3.5vw, 1rem);
+            font-weight: 800;
+            cursor: pointer;
+            text-align: center;
+            box-shadow: 0 4px 0 #2a1a0a;
+        }
+        
+        .level-btn.active {
+            transform: translateY(-1px);
+            border-bottom-width: 5px;
+        }
+        
+        .level-btn.easy.active { background: linear-gradient(145deg, #2d5a2d, #1f3a1f); border-bottom-color: #ffaa33; }
+        .level-btn.medium.active { background: linear-gradient(145deg, #b87a2a, #8b5a1a); border-bottom-color: #ffcc44; }
+        .level-btn.hard.active { background: linear-gradient(145deg, #8B0000, #5a0000); border-bottom-color: #ff6644; }
+
+        .sound-toggle {
+            display: flex;
+            justify-content: center;
+            flex-shrink: 0;
+            margin: 2px 0;
+        }
+        
+        .sound-toggle button {
+            background: linear-gradient(145deg, #2a2a2a, #1a1a1a);
+            color: #ffcc88;
+            border: none;
+            border-bottom: 3px solid #b8860b;
+            padding: 3px 12px;
+            border-radius: 40px;
+            font-size: clamp(0.8rem, 3.2vw, 0.95rem);
+            font-weight: 700;
+            cursor: pointer;
+            width: 50%;
+            max-width: 150px;
+        }
+
+        .question-box {
+            background: #2a241f;
+            padding: 8px 6px;
+            border-radius: 30px 30px 15px 15px;
+            border: 2px solid #b8860b;
+            box-shadow: 0 5px 0 #5a3a1a;
+            flex-shrink: 0;
+        }
+
+        .question-text {
+            font-size: clamp(0.95rem, 4vw, 1.1rem);
+            color: #ffeedd;
+            line-height: 1.4;
+            text-align: center;
+            font-weight: 700;
+            max-height: 80px;
+            overflow-y: auto;
+            padding: 0 5px;
+        }
+
+        .options-grid {
+            display: grid;
+            grid-template-columns: 1fr;
+            gap: 5px;
+            flex: 1;
+            min-height: 0;
+            margin: 3px 0;
+        }
+
+        .option-btn {
+            background: linear-gradient(145deg, #3a2e28, #2a201a);
+            border: 2px solid #b8860b;
+            color: #ffddbb;
+            font-size: clamp(0.9rem, 3.8vw, 1rem);
+            font-weight: 700;
+            padding: 6px 5px;
+            border-radius: 40px 40px 20px 20px;
+            cursor: pointer;
+            box-shadow: 0 4px 0 #5a3a1a;
+            text-align: center;
+            width: 100%;
+            min-height: 42px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            word-break: break-word;
+        }
+
+        .option-btn::before {
+            content: "🔸";
+            font-size: 0.8rem;
+            margin-left: 4px;
+            opacity: 0.7;
+        }
+
+        .option-btn:active:not(:disabled) {
+            transform: translateY(3px);
+            box-shadow: 0 1px 0 #5a3a1a;
+        }
+
+        .option-btn.selected-correct {
+            background: linear-gradient(145deg, #2a6b2a, #1a4a1a);
+            border-color: #ffcc44;
+            color: white;
+            box-shadow: 0 3px 0 #0f3a0f;
+            font-weight: 800;
+        }
+
+        .option-btn.selected-correct::before {
+            content: "✅";
+        }
+
+        .option-btn.selected-wrong {
+            background: linear-gradient(145deg, #8B0000, #5a0000);
+            border-color: #ff8866;
+            color: white;
+            box-shadow: 0 3px 0 #3a0000;
+            font-weight: 800;
+        }
+
+        .option-btn.selected-wrong::before {
+            content: "❌";
+        }
+
+        .next-btn {
+            width: 100%;
+            background: linear-gradient(145deg, #b8860b, #8b5a2a);
+            border: none;
+            border-bottom: 4px solid #5a3a1a;
+            color: white;
+            font-size: clamp(1rem, 4.5vw, 1.3rem);
+            padding: 5px 8px;
+            border-radius: 50px 50px 25px 25px;
+            font-weight: 900;
+            cursor: pointer;
+            flex-shrink: 0;
+            box-shadow: 0 5px 0 #4a2a0a;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 8px;
+        }
+
+        .next-btn::before {
+            content: "➡️";
+            font-size: 1rem;
+        }
+        
+        .next-btn::after {
+            content: "⬅️";
+            font-size: 1rem;
+        }
+
+        .next-btn:active {
+            border-bottom-width: 1px;
+            transform: translateY(3px);
+        }
+
+        .message-area {
+            text-align: center;
+            min-height: 30px;
+            font-size: clamp(0.85rem, 3.5vw, 1rem);
+            color: #ffdd99;
+            text-shadow: 1px 1px 0 #3a2a1a;
+            font-weight: 800;
+            flex-shrink: 0;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            background: rgba(30, 20, 15, 0.9);
+            border-radius: 40px;
+            padding: 3px 8px;
+            border: 1px solid #b8860b;
+            margin: 2px 0;
+        }
+
+        .restart-btn {
+            background: linear-gradient(145deg, #b8860b, #8b5a2a);
+            border: none;
+            border-bottom: 3px solid #5a3a1a;
+            color: #1a0f0a;
+            font-size: clamp(0.9rem, 4vw, 1.1rem);
+            padding: 4px 8px;
+            border-radius: 40px 40px 20px 20px;
+            font-weight: 900;
+            cursor: pointer;
+            width: 100%;
+            flex-shrink: 0;
+            box-shadow: 0 4px 0 #4a2a0a;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 5px;
+        }
+
+        .restart-btn::before {
+            content: "🔄";
+        }
+        
+        .restart-btn::after {
+            content: "⚡";
+        }
+
+        footer {
+            text-align: center;
+            flex-shrink: 0;
+            margin-top: 2px;
+            padding: 4px 6px;
+            border-radius: 40px;
+            background: linear-gradient(135deg, #1a1a1a, #2a2a2a);
+            border: 2px solid #b8860b;
+            box-shadow: 0 3px 0 #5a3a1a;
+        }
+
+        ::-webkit-scrollbar {
+            width: 3px;
+        }
+        ::-webkit-scrollbar-track {
+            background: #2a2420;
+        }
+        ::-webkit-scrollbar-thumb {
+            background: #b8860b;
+            border-radius: 10px;
+        }
+
+        @media (max-height: 700px) {
+            .game-container { padding: 8px; }
+            .option-btn { min-height: 38px; padding: 4px; }
+            h1 { margin-top: -22px; padding: 4px; }
+            .question-box { padding: 5px; }
+            .question-text { max-height: 70px; }
+        }
+        
+        @media (max-height: 600px) {
+            .game-container { padding: 6px; }
+            .option-btn { min-height: 34px; font-size: 0.85rem; }
+            h1 { font-size: 1.2rem; margin-top: -20px; }
+            .score-panel { padding: 3px 6px; }
+        }
+    </style>
+</head>
+<body>
+    <div class="game-container">
+        <h1>📰 المشهد السياسي 📰</h1>
+
+        <div class="level-indicator" id="levelIndicator">المستوى السهل 1/15</div>
+        
+        <div class="progress-bar">
+            <div class="progress-fill" id="progressFill"></div>
+        </div>
+
+        <div class="score-panel">
+            <div>النقاط <span id="currentScore">0</span></div>
+            <div>القياس <span id="highScore">0</span></div>
+        </div>
+
+        <div class="level-selector">
+            <button class="level-btn easy active" id="easyBtn">🔰 سهل</button>
+            <button class="level-btn medium" id="mediumBtn">⭐ متوسط</button>
+            <button class="level-btn hard" id="hardBtn">🏹 متقدم</button>
+        </div>
+
+        <div class="sound-toggle">
+            <button id="toggleSoundBtn">🔊 الصوت</button>
+        </div>
+
+        <div class="question-box">
+            <div class="question-text" id="questionText"></div>
+        </div>
+
+        <div class="options-grid" id="optionsContainer"></div>
+
+        <button class="next-btn" id="nextBtn" disabled>التالي</button>
+
+        <div class="message-area" id="messageArea"></div>
+
+        <button class="restart-btn" id="restartBtn">إعادة</button>
+        
+        <footer></footer>
+    </div>
+
+    <script>
+        (function() {
+            const questions = {
+                easy: [
+                    { text: "📰 ماذا أعلن ترامب قبل الهجوم على إيران؟", options: ["سيقصف المنشآت", "لن يقصف المنشآت وحدد مهلة 5 أيام", "سيعتزل السياسة"], correct: 1 },
+                    { text: "📰 أين وقع الهجوم الصهيوأمريكي المشترك؟", options: ["طهران", "أصفهان وخورمشهر", "شيراز"], correct: 1 },
+                    { text: "📰 ماذا قالت وكالة فارس عن الأضرار؟", options: ["انقطاع الكهرباء في خورمشهر", "دمار كامل", "لا أضرار"], correct: 0 },
+                    { text: "📰 ماذا قال الحوثيون عن ترامب؟", options: ["نصدقه", "مبنصدقش المخادع ترامب", "نتفاوض معه"], correct: 1 },
+                    { text: "📰 أي دولة خليجية تأثرت بالهجوم؟", options: ["السعودية", "الإمارات", "الكويت"], correct: 2 },
+                    { text: "📰 ماذا حدث في الكويت؟", options: ["أضرار بسيطة وانقطاع كهرباء", "دمار شامل", "لم يحدث شيء"], correct: 0 },
+                    { text: "📰 أين كان التركيز الأكبر للهجوم؟", options: ["الرياض", "الدوحة", "تل أبيب"], correct: 2 },
+                    { text: "📰 كم كان وزن القنبلة الواحدة التي ضربت تل أبيب؟", options: ["50 كغ", "100 كغ", "200 كغ"], correct: 1 },
+                    { text: "📰 ما اسم المحطة التي تم استهدافها في تل أبيب؟", options: ["ريـديـنـغ", "غوش دان", "بات يام"], correct: 0 },
+                    { text: "📰 ماذا حدث لعضوة الكنيست ميراف بن اري بس؟", options: ["استشهدت", "توفيت", "شقتها دمرت وكانت في الكنيست"], correct: 2 },
+                    { text: "📰 ماذا حدث لإسرائيلية أثناء الهلع؟", options: ["أصيبت", "جلطة وتوفيت وداسوا عليها", "هربت"], correct: 1 },
+                    { text: "📰 ما اسم المزارع الذي قتل بصاروخ اعتراضي إسرائيلي؟", options: ["عوفر موسكوفيتز", "دافيد ليفي", "آفي غاباي"], correct: 0 },
+                    { text: "📰 كم عدد الإصابات الذي أعلنته القناة العبرية؟", options: ["7 فقط", "15", "30"], correct: 0 },
+                    { text: "📰 كم عدد الأشخاص الذين تم إجلاؤهم من بيوتهم؟", options: ["نصف مليون", "مليون", "100 ألف"], correct: 0 },
+                    { text: "📰 ماذا قال الكاتب عن صاحب الأرض الحقيقي؟", options: ["استشهد ولم يترك أرضه", "هرب", "تنازل"], correct: 0 }
+                ],
+                medium: [
+                    { text: "🌟 من أعلن أنه مش هيقصف منشأت الطاقة الإيرانية؟", options: ["بايدن", "ترامب", "نتنياهو"], correct: 1 },
+                    { text: "🌟 كم مهلة أعطاها ترامب للتفاوض؟", options: ["3 أيام", "5 أيام", "أسبوع"], correct: 1 },
+                    { text: "🌟 في أي يوم تم الهجوم على إيران؟", options: ["بعد ترامب بيوم", "نفس يوم تصريح ترامب", "بعد أسبوع"], correct: 1 },
+                    { text: "🌟 ما هي المنشأت التي تضررت في إيران؟", options: ["نووية", "طاقة في أصفهان وخورمشهر", "عسكرية"], correct: 1 },
+                    { text: "🌟 ماذا قال الرد الإيراني سيكون؟", options: ["دبلوماسي", "قاسي وحاسم على أرض الواقع", "صامت"], correct: 1 },
+                    { text: "🌟 بماذا وصف الكاتب الهجوم الصهيوأمريكي؟", options: ["عادل", "غادر وخسيس", "مشروع"], correct: 1 },
+                    { text: "🌟 ماذا حدث في تل أبيب؟", options: ["قصف بالصواريخ الباليستية", "هجوم بري", "تفجير"], correct: 0 },
+                    { text: "🌟 كم قنبلة كانت تحتوي كل صاروخ قبل التصادم؟", options: ["2 قنابل", "4 قنابل", "6 قنابل"], correct: 1 },
+                    { text: "🌟 ما هي منطقة تل أبيب الكبرى التي تأثرت؟", options: ["غوش دان", "يافا", "هرتسليا"], correct: 0 },
+                    { text: "🌟 كم مبنى تساوت بالأرض بالكامل؟", options: ["5 مباني", "7 مباني", "9 مباني"], correct: 2 },
+                    { text: "🌟 ماذا حدث لجوز عضوة الكنيست؟", options: ["غار", "أصيب", "هرب"], correct: 0 },
+                    { text: "🌟 ماذا سبب دوي الصفارات؟", options: ["حالة من الهلع", "احتفالات", "هدوء"], correct: 0 },
+                    { text: "🌟 كم أسرة هربت من بيوتها؟", options: ["أكثر من 90 أسرة", "50 أسرة", "200 أسرة"], correct: 0 },
+                    { text: "🌟 ماذا قال الكاتب عن منظومة الدفاع الجوي للكيان؟", options: ["قوية", "ضعيفة التصدي", "متطورة"], correct: 1 },
+                    { text: "🌟 كيف وصف الكاتب المستوطنين؟", options: ["شجعان", "يعيشون فيلم رعب", "مستقرون"], correct: 1 },
+                    { text: "🌟 ماذا قال الكاتب عن صاحب الأرض الحقيقي؟", options: ["تخلى عنها", "استشهد عليها", "باعها"], correct: 1 },
+                    { text: "🌟 ماذا قال الكاتب عن المحتل؟", options: ["صامد", "هرب من أول صاروخ", "قاتل"], correct: 1 },
+                    { text: "🌟 ما هو اللقب الذي أطلقه الكاتب على الشعب الإسرائيلي؟", options: ["الشعب القوي", "الشعب المختار", "الشعب العظيم"], correct: 1 },
+                    { text: "🌟 أين كان المستوطنون يقيمون بعد الهرب؟", options: ["في فنادق", "في الملاجئ أو المعابر", "في منازلهم"], correct: 1 },
+                    { text: "🌟 ماذا قال الكاتب عن الأرقام المعلنة للإصابات؟", options: ["حقيقية", "مبالغ فيها", "مستحيل أن تكون حقيقية"], correct: 0 }
+                ],
+                hard: [
+                    { text: "🏹 من هو الرئيس الأمريكي الذي أصدر تصريح عدم قصف منشآت الطاقة؟", options: ["جو بايدن", "دونالد ترامب", "باراك أوباما"], correct: 1 },
+                    { text: "🏹 كم يوماً كانت المهلة المحددة للتفاوض مع إيران؟", options: ["3 أيام", "5 أيام", "7 أيام"], correct: 1 },
+                    { text: "🏹 أي مدينتين إيرانيتين استهدفتهما المنشآت؟", options: ["طهران وقم", "أصفهان وخورمشهر", "شيراز وتبريز"], correct: 1 },
+                    { text: "🏹 من الذي قال 'مبنصدقش المخادع ترامب'؟", options: ["الحوثيون", "إيران", "حزب الله"], correct: 0 },
+                    { text: "🏹 كم ساعة انقطعت الكهرباء في الكويت؟", options: ["ساعات قليلة", "يوم كامل", "أسبوع"], correct: 0 },
+                    { text: "🏹 ما الذي كان يحتويه كل صاروخ باليستي؟", options: ["رأس حربي متشظ", "قنبلة نووية", "غازات سامة"], correct: 0 },
+                    { text: "🏹 كم كيلوغراماً كان وزن القنبلة الواحدة؟", options: ["50 كغ", "100 كغ", "150 كغ"], correct: 1 },
+                    { text: "🏹 أي منطقة في تل أبيب كانت تعتمد على محطة ريدينغ؟", options: ["غوش دان", "وسط المدينة", "شمال تل أبيب"], correct: 0 },
+                    { text: "🏹 من هي عضوة الكنيست التي دمرت شقتها؟", options: ["ميراف بن اري بس", "تالي غوتليب", "ميخال كوتون"], correct: 0 },
+                    { text: "🏹 كم عدد القنابل التي تفرش قبل التصادم بفارق ثواني؟", options: ["2 قنابل", "3 قنابل", "4 قنابل"], correct: 2 },
+                    { text: "🏹 ماذا كان اسم المزارع الذي قتل بصاروخ اعتراضي إسرائيلي؟", options: ["موشيه يعلون", "عوفر موسكوفيتز", "أفيغدور ليبرمان"], correct: 1 },
+                    { text: "🏹 كم عدد الإصابات الذي أعلنته القناة العبرية 19؟", options: ["5", "7", "12"], correct: 1 },
+                    { text: "🏹 كم عدد الأشخاص الذين تم إجلاؤهم من تل أبيب؟", options: ["250 ألف", "نصف مليون", "مليون"], correct: 1 },
+                    { text: "🏹 ماذا فعلت إسرائيلية أثناء الجري والهلع؟", options: ["أغمي عليها", "أصيبت بجلطة وتوفيت", "هربت"], correct: 1 },
+                    { text: "🏹 ماذا فعل الناس بالإسرائيلية التي توفيت؟", options: ["أنقذوها", "داسوا عليها", "أبلغوا الإسعاف"], correct: 1 },
+                    { text: "🏹 ماذا قال الكاتب عن منظومة الدفاع الجوي للكيان؟", options: ["متطورة جداً", "ضعيفة التصدي", "الأفضل في العالم"], correct: 1 },
+                    { text: "🏹 أين كان المستوطنون يقيمون بعد الإجلاء؟", options: ["منازلهم", "الملاجئ والمعابر والمطارات", "فنادق فاخرة"], correct: 1 },
+                    { text: "🏹 ماذا قال الكاتب عن المحتل في النهاية؟", options: ["صامد", "هرب وسابها", "يقاوم"], correct: 1 },
+                    { text: "🏹 من هو صاحب الأرض الحقيقي حسب الكاتب؟", options: ["الفلسطيني", "الإسرائيلي", "الأمريكي"], correct: 0 },
+                    { text: "🏹 ماذا حدث لصاحب الأرض الحقيقي؟", options: ["استشهد عليها", "هاجر", "تنازل"], correct: 0 }
+                ]
+            };
+
+            let currentLevel = 'easy';
+            let currentQuestions = questions.easy;
+            let currentQuestionIndex = 0;
+            let score = 0;
+            let highScore = localStorage.getItem('gameHighScore') ? parseInt(localStorage.getItem('gameHighScore')) : 0;
+            let answered = false;
+            let soundEnabled = true;
+
+            const levelIndicator = document.getElementById('levelIndicator');
+            const progressFill = document.getElementById('progressFill');
+            const currentScoreSpan = document.getElementById('currentScore');
+            const highScoreSpan = document.getElementById('highScore');
+            const questionText = document.getElementById('questionText');
+            const optionsContainer = document.getElementById('optionsContainer');
+            const nextBtn = document.getElementById('nextBtn');
+            const messageArea = document.getElementById('messageArea');
+            const restartBtn = document.getElementById('restartBtn');
+            const toggleSoundBtn = document.getElementById('toggleSoundBtn');
+            const easyBtn = document.getElementById('easyBtn');
+            const mediumBtn = document.getElementById('mediumBtn');
+            const hardBtn = document.getElementById('hardBtn');
+
+            highScoreSpan.textContent = highScore;
+
+            function playSound(type) {
+                if (!soundEnabled) return;
+                try {
+                    const audioContext = new (window.AudioContext || window.webkitAudioContext)();
+                    if (type === 'correct') {
+                        const now = audioContext.currentTime;
+                        const osc = audioContext.createOscillator();
+                        const gainNode = audioContext.createGain();
+                        osc.type = 'sine';
+                        osc.frequency.value = 523.25;
+                        gainNode.gain.setValueAtTime(0, now);
+                        gainNode.gain.linearRampToValueAtTime(0.15, now + 0.05);
+                        gainNode.gain.linearRampToValueAtTime(0, now + 0.2);
+                        osc.connect(gainNode);
+                        gainNode.connect(audioContext.destination);
+                        osc.start(now);
+                        osc.stop(now + 0.2);
+                    } else {
+                        const now = audioContext.currentTime;
+                        const osc = audioContext.createOscillator();
+                        const gainNode = audioContext.createGain();
+                        osc.type = 'sawtooth';
+                        osc.frequency.value = 220;
+                        gainNode.gain.setValueAtTime(0.1, now);
+                        gainNode.gain.exponentialRampToValueAtTime(0.01, now + 0.1);
+                        osc.connect(gainNode);
+                        gainNode.connect(audioContext.destination);
+                        osc.start(now);
+                        osc.stop(now + 0.1);
+                    }
+                    if (audioContext.state === 'suspended') audioContext.resume();
+                } catch (e) {}
+            }
+
+            function updateScoreDisplay() {
+                currentScoreSpan.textContent = score;
+                if (score > highScore) {
+                    highScore = score;
+                    localStorage.setItem('gameHighScore', highScore);
+                    highScoreSpan.textContent = highScore;
+                }
+            }
+
+            function updateProgress() {
+                const total = currentQuestions.length;
+                const current = currentQuestionIndex + 1;
+                const percent = (current / total) * 100;
+                progressFill.style.width = `${percent}%`;
+                
+                let levelName = { easy: 'السهل', medium: 'المتوسط', hard: 'المتقدم' }[currentLevel];
+                levelIndicator.textContent = `المستوى ${levelName} ${current}/${total}`;
+            }
+
+            function renderQuestion() {
+                answered = false;
+                const q = currentQuestions[currentQuestionIndex];
+                questionText.textContent = q.text;
+                optionsContainer.innerHTML = '';
+
+                q.options.forEach((opt, index) => {
+                    const btn = document.createElement('button');
+                    btn.className = 'option-btn';
+                    btn.textContent = opt;
+                    btn.onclick = () => {
+                        if (answered) return;
+                        const isCorrect = (index === q.correct);
+                        document.querySelectorAll('.option-btn').forEach(b => b.disabled = true);
+                        
+                        document.querySelectorAll('.option-btn').forEach((b, idx) => {
+                            if (idx === q.correct) b.classList.add('selected-correct');
+                            else if (idx === index && !isCorrect) b.classList.add('selected-wrong');
+                        });
+
+                        if (isCorrect) {
+                            score++;
+                            updateScoreDisplay();
+                            playSound('correct');
+                            confetti({ particleCount: 30, spread: 40, origin: { y: 0.7 }, colors: ['#b8860b', '#8B0000', '#ff6600'] });
+                            messageArea.innerHTML = '✅ إجابة صحيحة ✓';
+                        } else {
+                            playSound('wrong');
+                            messageArea.innerHTML = `❌ الإجابة الصحيحة: ${q.options[q.correct]}`;
+                        }
+
+                        answered = true;
+                        nextBtn.disabled = false;
+                    };
+                    optionsContainer.appendChild(btn);
+                });
+                nextBtn.disabled = true;
+                updateProgress();
+            }
+
+            function goToNextQuestion() {
+                if (currentQuestionIndex < currentQuestions.length - 1) {
+                    currentQuestionIndex++;
+                    renderQuestion();
+                } else {
+                    questionText.textContent = "🎉 أكملت المستوى بنجاح 🎉";
+                    optionsContainer.innerHTML = '';
+                    nextBtn.disabled = true;
+                    messageArea.innerHTML = `⭐ النتيجة النهائية: ${score}/${currentQuestions.length}`;
+                    confetti({ particleCount: 150, spread: 100, colors: ['#b8860b', '#8B0000', '#ff6600'] });
+                }
+            }
+
+            function changeLevel(level) {
+                currentLevel = level;
+                currentQuestions = questions[level];
+                currentQuestionIndex = 0;
+                score = 0;
+                answered = false;
+                
+                [easyBtn, mediumBtn, hardBtn].forEach(btn => btn.classList.remove('active'));
+                document.getElementById(level + 'Btn').classList.add('active');
+                
+                updateScoreDisplay();
+                renderQuestion();
+                messageArea.innerHTML = '';
+            }
+
+            function restartGame() {
+                currentQuestionIndex = 0;
+                score = 0;
+                answered = false;
+                updateScoreDisplay();
+                renderQuestion();
+                messageArea.innerHTML = '';
+            }
+
+            function toggleSound() {
+                soundEnabled = !soundEnabled;
+                toggleSoundBtn.textContent = soundEnabled ? '🔊 الصوت' : '🔇 الصوت';
+                if (soundEnabled) playSound('correct');
+            }
+
+            document.body.addEventListener('touchmove', (e) => e.preventDefault(), { passive: false });
+
+            easyBtn.onclick = () => changeLevel('easy');
+            mediumBtn.onclick = () => changeLevel('medium');
+            hardBtn.onclick = () => changeLevel('hard');
+            nextBtn.onclick = goToNextQuestion;
+            restartBtn.onclick = restartGame;
+            toggleSoundBtn.onclick = toggleSound;
+
+            renderQuestion();
+        })();
+    </script>
+</body>
+</html>
